@@ -3336,27 +3336,27 @@ input {
   }
 
   .hero-slide:first-child {
-    background-image: url('../assets/bannermovil/black.webp') !important;
-    background-position: center center;
-  }
-
-  .hero-slide:nth-child(2) {
     background-image: url('../assets/bannermovil/banneramorcel.webp') !important;
     background-position: center center;
   }
 
-  .hero-slide:nth-child(3) {
+  .hero-slide:nth-child(2) {
     background-image: url('../assets/bannermovil/banner1cel.webp') !important;
     background-position: center center;
   }
 
-  .hero-slide:nth-child(4) {
+  .hero-slide:nth-child(3) {
     background-image: url('../assets/bannermovil/banner2cel.webp') !important;
     background-position: center center;
   }
 
-  .hero-slide:nth-child(5) {
+  .hero-slide:nth-child(4) {
     background-image: url('../assets/bannermovil/banner3cel.webp') !important;
+    background-position: center center;
+  }
+
+  .hero-slide:nth-child(5) {
+    background-image: url('../assets/bannermovil/banner4cel.webp') !important;
     background-position: center center;
   }
 
@@ -3423,10 +3423,6 @@ input {
     height: 200px;
   }
 
-  .category-card-blackfriday {
-    background-image: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.55) 100%), url('../assets/bannermovil/bannerblack.webp') !important;
-    background-position: center !important;
-  }
 
   .product-grid {
     grid-template-columns: repeat(2, 1fr);

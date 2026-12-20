@@ -1,12 +1,4 @@
 const categoryConfig = {
-  blackfriday: {
-    displayName: 'BLACK FRIDAY',
-    description: 'Aprovecha los descuentos más increíbles en productos seleccionados de Black Friday.',
-    heroImage: 'assets/preblack.webp',
-    subcategories: [
-      { key: 'todos', label: 'Todos' }
-    ]
-  },
   todos: {
     displayName: 'TODOS',
     description: 'Explora el catálogo completo de Bloopia. Todos nuestros productos disponibles en un solo lugar.',
