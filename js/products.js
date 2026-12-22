@@ -6,21 +6,21 @@ const categoryMap = {
   'HALLOWEEN': 'halloween',
   'HOGAR': 'home',
   'COCINA': 'kitchen',
-  'ENERG�?A SOLAR': 'solar',
+  'ENERG?A SOLAR': 'solar',
   'ENERGIA SOLAR': 'solar',
   'MASCOTAS': 'pets',
   'BELLEZA': 'beauty',
   'MAQUILLAJE': 'makeup',
-  'JOYER�?A': 'jewelry',
+  'JOYER?A': 'jewelry',
   'JOYERIA': 'jewelry',
   'PELUCHES': 'plush',
   'ENTRETENIMIENTO': 'entertainment',
   'FITNESS': 'fitness',
   'HERRAMIENTAS': 'tools',
   'SONIDO': 'audio',
-  'TECNOLOG�?A': 'tech',
+  'TECNOLOG?A': 'tech',
   'TECNOLOGIA': 'tech',
-  'ELECTRODOM�%STICOS': 'appliances',
+  'ELECTRODOM?STICOS': 'appliances',
   'ELECTRODOMESTICOS': 'appliances',
   'NAVIDAD': 'navidad',
   'ESCOLAR': 'escolar',
@@ -108,14 +108,21 @@ const subcategoryMap = {
 };
 
 function normalizeCategory(cat) {
-  const key = cat.trim().toUpperCase();
-  return categoryMap[key] || key.toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+  const raw = String(cat || '').trim();
+  const key = raw.toUpperCase();
+  if (categoryMap[key]) return categoryMap[key];
+  const asciiKey = key.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (categoryMap[asciiKey]) return categoryMap[asciiKey];
+  return asciiKey.toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
 }
 
 function normalizeSubcategory(sub) {
   if (!sub || !sub.trim()) return '';
   const key = sub.trim().toLowerCase();
-  return subcategoryMap[key] || key.replace(/[^a-z0-9áéíóúñ]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '').replace(/[á]/g, 'a').replace(/[é]/g, 'e').replace(/[í]/g, 'i').replace(/[ó]/g, 'o').replace(/[ú]/g, 'u').replace(/[ñ]/g, 'n');
+  if (subcategoryMap[key]) return subcategoryMap[key];
+  const asciiKey = key.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (subcategoryMap[asciiKey]) return subcategoryMap[asciiKey];
+  return asciiKey.replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
 }
 
 const colorHexMap = {
