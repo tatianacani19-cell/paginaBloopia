@@ -1,0 +1,210 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLOOPIA - Escolar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script>
+    if (!window.location.search.includes('category=')) {
+      const url = new URL(window.location);
+      url.searchParams.set('category', 'escolar');
+      window.history.replaceState({}, '', url);
+    }
+  </script>
+</head>
+<body>
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="page-loader-inner">
+      <img src="assets/LOGOBLOOPIA.webp" alt="BLOOPIA" class="page-loader-logo" />
+      <div class="page-loader-bar"><span></span></div>
+    </div>
+  </div>
+
+  <div class="announcement-bar" id="announcementBar">
+    <div class="announcement-track">
+      <div class="announcement-content">
+        ¡Elige, compra y paga a tu ritmo! Addi, Sistecrédito, contraentrega y transferencias bancarias disponibles para ti.
+      </div>
+      <div class="announcement-content" aria-hidden="true">
+        Ofertas que vuelan. Aprovecha descuentos increíbles antes de que se acaben.
+      </div>
+    </div>
+    <button class="announcement-close" id="announcementClose" aria-label="Cerrar">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <header class="navbar" id="navbar">
+    <div class="container nav-container">
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <a href="index.html" class="logo">
+        <img src="assets/LOGOBLOOPIA.webp" alt="BLOOPIA" class="logo-img" decoding="async" />
+      </a>
+
+      <nav class="nav-menu" id="navMenu">
+        <ul class="nav-links">
+          <li><a href="index.html">Inicio</a></li>
+          <li class="dropdown">
+            <a href="#">Categorías <i class="fas fa-chevron-down"></i></a>
+            <ul class="dropdown-menu">
+              <li><a href="categoria.html?category=blackfriday">BLACK FRIDAY</a></li>
+            <li><a href="categoria.html?category=babies">Bebés</a></li>
+              <li><a href="hogar.html">Hogar</a></li>
+              <li><a href="electrodomesticos.html">Electrodomésticos</a></li>
+              <li><a href="cocina.html">Cocina</a></li>
+              <li><a href="mascotas.html">Mascotas</a></li>
+              <li><a href="belleza.html">Belleza</a></li>
+              <li><a href="maquillaje.html">Maquillaje</a></li>
+              <li><a href="joyeria.html">Joyería</a></li>
+              <li><a href="entretenimiento.html">Entretenimiento</a></li>
+              <li><a href="fitness.html">Fitness</a></li>
+              <li><a href="herramientas.html">Herramientas</a></li>
+              <li><a href="sonido.html">Sonido</a></li>
+              <li><a href="tecnologia.html">Tecnología</a></li>
+              <li><a href="peluches.html">Peluches</a></li>
+              <li><a href="solar.html">Energía Solar</a></li>
+              <li><a href="navidad.html">Navidad</a></li>
+              <li><a href="escolar.html">Escolar</a></li>
+            </ul>
+          </li>
+          <li><a href="envios.html">Envíos y devoluciones</a></li>
+          <li><a href="nosotros.html">Nosotros</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="action-btn" id="searchToggle" aria-label="Search">
+          <i class="fas fa-search"></i>
+        </button>
+        <button class="action-btn" id="profileToggle" aria-label="Perfil">
+          <i class="fas fa-user"></i>
+        </button>
+        <button class="action-btn cart-btn" id="cartToggle" aria-label="Cart">
+          <i class="fas fa-shopping-bag"></i>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="search-overlay" id="searchOverlay">
+      <div class="search-bar-wrapper">
+        <input type="text" class="search-input" placeholder="Buscar productos..." id="searchInput" />
+        <button class="search-close" id="searchClose"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="top-bar" id="topBar">
+    <button class="top-bar-arrow top-bar-arrow-left" id="topBarPrev" aria-label="Anterior">
+      <i class="fas fa-chevron-left"></i>
+    </button>
+    <div class="top-bar-track">
+      <span class="top-bar-slide" id="topBarSlide"></span>
+    </div>
+    <button class="top-bar-arrow top-bar-arrow-right" id="topBarNext" aria-label="Siguiente">
+      <i class="fas fa-chevron-right"></i>
+    </button>
+  </div>
+
+  <section class="cat-banner">
+    <div class="cat-banner-bg" id="catHeroBg" style="background-image: url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200&q=80&fm=webp')"></div>
+    <div class="cat-banner-overlay"></div>
+    <div class="container cat-banner-content">
+      <a href="index.html" class="cat-banner-back"><i class="fas fa-arrow-left"></i> Volver al inicio</a>
+      <h1 class="cat-banner-title" id="catHeroTitle">ESCOLAR</h1>
+      <p class="cat-banner-desc" id="catHeroDesc">Todo lo que necesitas para el regreso a clases: útiles, mochilas y más para estudiantes.</p>
+    </div>
+  </section>
+
+  <nav class="subcat-nav" id="subcatNav">
+    <div class="subcat-wrapper">
+      <button class="subcat-arrow subcat-arrow-left" id="subcatArrowLeft" aria-label="Anterior">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <div class="subcat-track" id="subcatTrack"></div>
+      <button class="subcat-arrow subcat-arrow-right" id="subcatArrowRight" aria-label="Siguiente">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </nav>
+
+  <section class="subcat-banner" id="subcatBanner">
+    <div class="subcat-banner-bg" id="subcatBannerBg"></div>
+    <div class="subcat-banner-overlay"></div>
+    <div class="subcat-banner-content container">
+      <h2 class="subcat-banner-title" id="subcatBannerTitle">Descubre Nuestra Colección</h2>
+      <p class="subcat-banner-desc" id="subcatBannerDesc">Explora nuestra selección de útiles y artículos escolares.</p>
+      <ul class="subcat-banner-features" id="subcatBannerFeatures"></ul>
+    </div>
+  </section>
+
+  <section class="section section-gray">
+    <div class="container">
+      <div class="section-header reveal reveal-up">
+        <span class="section-label" id="productsLabel">Productos</span>
+        <h2 class="section-title" id="productsTitle">Todos los Productos</h2>
+        <p class="section-desc" id="productsDesc">Encuentra todo lo que necesitas para la vuelta al cole.</p>
+      </div>
+      <div class="product-grid" id="categoryGrid"></div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+  <script>
+    fetch('footer.html')
+      .then(r => r.text())
+      .then(h => { document.getElementById('footer-placeholder').outerHTML = h; });
+  </script>
+
+  <button class="back-to-top" id="backToTop" aria-label="Volver Arriba">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+      <h3>Tu Carrito</h3>
+      <button id="cartClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty">
+        <i class="fas fa-shopping-bag"></i>
+        <p>Tu carrito está vacío</p>
+        <span>¡Explora nuestros productos!</span>
+      </div>
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div class="cart-total">
+        <span>Total</span>
+        <span id="cartTotal">$0</span>
+      </div>
+      <button class="btn btn-primary btn-full" id="checkoutBtn">Finalizar Compra</button>
+      <button class="btn btn-whatsapp-cart btn-full" id="whatsappCartBtn">
+        <i class="fab fa-whatsapp"></i> Pedir por WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="quickViewOverlay">
+    <div class="modal">
+      <button class="modal-close" id="modalClose" aria-label="Close modal"><i class="fas fa-times"></i></button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="js/products.js?v=20260312"></script>
+  <script src="js/script.js"></script>
+  <script src="js/categoria.js?v=20260312"></script>
+</body>
+</html>
+

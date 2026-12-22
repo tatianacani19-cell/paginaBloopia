@@ -46,23 +46,24 @@ function saveCart() {
 }
 
 const categoryNames = {
-  babies: 'Bebés',
+  babies: 'BebǸs',
   halloween: 'Halloween',
   home: 'Hogar',
   kitchen: 'Cocina',
-  solar: 'Energía Solar',
+  solar: 'Energ��a Solar',
   pets: 'Mascotas',
   beauty: 'Belleza',
   makeup: 'Maquillaje',
-  jewelry: 'Joyería',
+  jewelry: 'Joyer��a',
   plush: 'Peluches',
   entertainment: 'Entretenimiento',
   fitness: 'Fitness',
   tools: 'Herramientas',
   audio: 'Sonido',
-  tech: 'Tecnología',
-  appliances: 'Electrodomésticos',
+  tech: 'Tecnolog��a',
+  appliances: 'ElectrodomǸsticos',
   navidad: 'Navidad',
+  escolar: 'Escolar',
 };
 
 function formatPrice(amount) {

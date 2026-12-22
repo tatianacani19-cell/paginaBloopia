@@ -1,4 +1,4 @@
-const categoryConfig = {
+﻿const categoryConfig = {
   todos: {
     displayName: 'TODOS',
     description: 'Explora el catálogo completo de Bloopia. Todos nuestros productos disponibles en un solo lugar.',
@@ -660,13 +660,20 @@ const categoryConfig = {
   },
   navidad: {
     displayName: 'Navidad',
-    description: 'Vive la magia de la Navidad con árboles, luces, adornos, pesebres y regalos para toda la familia.',
+    description: 'Vive la magia de la Navidad con ǭrboles, luces, adornos, pesebres y regalos para toda la familia.',
     heroImage: 'https://images.unsplash.com/photo-1703362557246-90a79dd73c63?w=1200&q=80&fm=webp',
     subcategories: [
       { key: 'todos', label: 'Todos' }
     ]
-  }
-};
+  },
+  escolar: {
+    displayName: 'Escolar',
+    description: 'Todo lo que necesitas para el regreso a clases: útiles, mochilas y más para estudiantes.',
+    heroImage: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200&q=80&fm=webp',
+    subcategories: [
+      { key: 'todos', label: 'Todos' }
+    ]
+  }};
 
 function getUrlParam(name) {
   const params = new URLSearchParams(window.location.search);
@@ -989,3 +996,4 @@ document.addEventListener('DOMContentLoaded', async () => {
   initCategoryPage();
   initPromoCarousel();
 });
+
