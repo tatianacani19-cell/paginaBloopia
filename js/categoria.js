@@ -715,6 +715,10 @@ function initCategoryPage() {
     document.body.classList.add('theme-navidad');
     initSnowEffect();
   }
+  if (cat === 'escolar') {
+    document.body.classList.add('theme-escolar');
+    initEscolarEffect();
+  }
 
   const defaultSub = config.subcategories.find(s => s.key === currentSubcategory) || config.subcategories[0];
   if (defaultSub) activateSubcategory(defaultSub);
@@ -997,3 +1001,185 @@ document.addEventListener('DOMContentLoaded', async () => {
   initPromoCarousel();
 });
 
+
+
+function initEscolarEffect() {
+  if (document.getElementById('escolarFxCanvas')) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const canvas = document.createElement('canvas');
+  canvas.id = 'escolarFxCanvas';
+  canvas.className = 'escolar-fx-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  let items = [];
+  let w = 0;
+  let h = 0;
+  const palettes = [
+    { cover: '#f28b82', spine: '#d96a61', paper: '#fffaf5' },
+    { cover: '#a7c7ff', spine: '#7ea6ea', paper: '#f7fbff' },
+    { cover: '#b7e4a2', spine: '#8fc77a', paper: '#f8fff5' },
+    { cover: '#ffd28a', spine: '#ebb45a', paper: '#fffaf0' },
+    { cover: '#d4b3f7', spine: '#b68fe2', paper: '#fbf7ff' },
+    { cover: '#9fdde8', spine: '#6ec4d3', paper: '#f3fcfe' }
+  ];
+  const pencilColors = ['#f4a96a', '#f28b82', '#8fb7ff', '#9fd89a', '#ffd07a', '#c9a3f0', '#8fd3de', '#ffb6c9', '#7fd0b6'];
+
+  function makeItem(randomY) {
+    const type = Math.random() < 0.55 ? 'notebook' : 'pencil';
+    const scale = 0.65 + Math.random() * 0.9;
+    const base = {
+      type: type,
+      x: Math.random() * w,
+      y: randomY ? Math.random() * h : -60 - Math.random() * h * 0.35,
+      speed: 0.22 + Math.random() * 0.5,
+      drift: (Math.random() - 0.5) * 0.35,
+      rot: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.009,
+      sway: Math.random() * Math.PI * 2,
+      swayAmp: 0.15 + Math.random() * 0.35,
+      opacity: 0.22 + Math.random() * 0.2
+    };
+    if (type === 'notebook') {
+      base.w = 26 * scale;
+      base.h = 34 * scale;
+      base.p = palettes[Math.floor(Math.random() * palettes.length)];
+    } else {
+      base.w = 7 * scale;
+      base.h = 46 * scale;
+      base.color = pencilColors[Math.floor(Math.random() * pencilColors.length)];
+    }
+    return base;
+  }
+
+  function createItems() {
+    const count = Math.min(40, Math.max(18, Math.round((w * h) / 42000)));
+    items = Array.from({ length: count }, function() { return makeItem(true); });
+  }
+
+  function resize() {
+    w = window.innerWidth;
+    h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    createItems();
+  }
+
+  function roundRect(ctx, x, y, rw, rh, r) {
+    var tl, tr, br, bl;
+    if (typeof r === 'number') { tl = tr = br = bl = r; }
+    else { tl = r.tl || 0; tr = r.tr || 0; br = r.br || 0; bl = r.bl || 0; }
+    ctx.beginPath();
+    ctx.moveTo(x + tl, y);
+    ctx.lineTo(x + rw - tr, y);
+    ctx.quadraticCurveTo(x + rw, y, x + rw, y + tr);
+    ctx.lineTo(x + rw, y + rh - br);
+    ctx.quadraticCurveTo(x + rw, y + rh, x + rw - br, y + rh);
+    ctx.lineTo(x + bl, y + rh);
+    ctx.quadraticCurveTo(x, y + rh, x, y + rh - bl);
+    ctx.lineTo(x, y + tl);
+    ctx.quadraticCurveTo(x, y, x + tl, y);
+    ctx.closePath();
+  }
+
+  function drawNotebook(it) {
+    const bw = it.w;
+    const bh = it.h;
+    const r = Math.min(3, bw * 0.15);
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    ctx.rotate(it.rot);
+    ctx.globalAlpha = it.opacity;
+    ctx.fillStyle = it.p.cover;
+    roundRect(ctx, -bw/2, -bh/2, bw, bh, r);
+    ctx.fill();
+    ctx.fillStyle = it.p.spine;
+    roundRect(ctx, -bw/2, -bh/2, bw * 0.22, bh, {tl:r, bl:r, tr:0, br:0});
+    ctx.fill();
+    ctx.fillStyle = it.p.paper;
+    ctx.fillRect(bw/2 - bw*0.12, -bh/2 + 2, bw*0.08, bh - 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    const holes = 5;
+    for (let i = 0; i < holes; i++) {
+      const hy = -bh/2 + 5 + i * ((bh - 10) / (holes - 1));
+      ctx.beginPath();
+      ctx.arc(-bw/2 + bw*0.11, hy, Math.max(0.8, bw*0.045), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    const lx = -bw/2 + bw*0.36;
+    ctx.fillRect(lx, -bh*0.12, bw*0.42, Math.max(1, bh*0.05));
+    ctx.fillRect(lx, bh*0.02, bw*0.28, Math.max(1, bh*0.05));
+    ctx.restore();
+  }
+
+  function drawPencil(it) {
+    const bw = it.w;
+    const bh = it.h;
+    const half = bh / 2;
+    const bodyTop = -half + bh * 0.18;
+    const tipStart = half - bh * 0.22;
+    const tipEnd = half;
+    ctx.save();
+    ctx.translate(it.x, it.y);
+    ctx.rotate(it.rot);
+    ctx.globalAlpha = it.opacity;
+    ctx.fillStyle = '#f2a6b3';
+    roundRect(ctx, -bw/2, -half, bw, bh * 0.12, {tl:bw*0.3, tr:bw*0.3, br:0, bl:0});
+    ctx.fill();
+    ctx.fillStyle = '#d8dbe2';
+    ctx.fillRect(-bw/2, -half + bh*0.12, bw, bh*0.06);
+    ctx.fillStyle = '#bfc5cf';
+    ctx.fillRect(-bw/2, -half + bh*0.14, bw, bh*0.015);
+    ctx.fillStyle = it.color;
+    ctx.fillRect(-bw/2, bodyTop, bw, tipStart - bodyTop);
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.fillRect(-bw/2, bodyTop, bw*0.28, tipStart - bodyTop);
+    ctx.fillStyle = 'rgba(0,0,0,0.07)';
+    ctx.fillRect(bw*0.18, bodyTop, bw*0.32, tipStart - bodyTop);
+    ctx.beginPath();
+    ctx.moveTo(-bw/2, tipStart);
+    ctx.lineTo(bw/2, tipStart);
+    ctx.lineTo(0, tipEnd);
+    ctx.closePath();
+    ctx.fillStyle = '#f3deb8';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-bw*0.18, tipStart + (tipEnd-tipStart)*0.62);
+    ctx.lineTo(bw*0.18, tipStart + (tipEnd-tipStart)*0.62);
+    ctx.lineTo(0, tipEnd);
+    ctx.closePath();
+    ctx.fillStyle = '#6b6f76';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      it.sway += 0.008;
+      it.y += it.speed;
+      it.x += it.drift + Math.sin(it.sway) * it.swayAmp;
+      it.rot += it.rotSpeed;
+      if (it.y - it.h > h + 30) {
+        items[i] = makeItem(false);
+        items[i].x = Math.random() * w;
+      }
+      if (it.x < -70) it.x = w + 70;
+      if (it.x > w + 70) it.x = -70;
+      if (it.type === 'pencil') drawPencil(it); else drawNotebook(it);
+    }
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  draw();
+  window.addEventListener('resize', resize);
+}
