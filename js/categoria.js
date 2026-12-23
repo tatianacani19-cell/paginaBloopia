@@ -652,7 +652,7 @@
         banner: {
           image: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80&fm=webp',
           title: 'Preparación',
-          desc: 'Batidoras, procesadores y licuadoras para facilitar tus labores en la cocina.',
+          desc: 'Batidoras, procesadores y licuadoras para fácilitar tus labores en la cocina.',
           features: ['Potente', 'Versátil', 'Fácil de limpiar']
         }
       }

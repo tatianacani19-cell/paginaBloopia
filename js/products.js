@@ -275,7 +275,7 @@ async function loadProductsFromExcel() {
 
     const groups = {};
     for (const r of active) {
-      const key = `${r.Nombre}|${r.Categoria}|${r.Subcategoria}`;
+      const key = `${r.Nombre}|${r.Categoria}|${r.Subcategoría}`;
       if (!groups[key]) groups[key] = [];
       groups[key].push(r);
     }
@@ -328,7 +328,7 @@ async function loadProductsFromExcel() {
         codigo: first.Codigo || '',
         name: first.Nombre,
         category: normalizeCategory(first.Categoria),
-        subcategory: normalizeSubcategory(first.Subcategoria),
+        subcategory: normalizeSubcategory(first.Subcategoría),
         price: defaultPrice,
         originalPrice: null,
         image: images[0] || '',
