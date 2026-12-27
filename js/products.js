@@ -8,11 +8,13 @@ const categoryMap = {
   'COCINA': 'kitchen',
   'ENERG?A SOLAR': 'solar',
   'ENERGIA SOLAR': 'solar',
+  'ENERGÍA SOLAR': 'solar',
   'MASCOTAS': 'pets',
   'BELLEZA': 'beauty',
   'MAQUILLAJE': 'makeup',
   'JOYER?A': 'jewelry',
   'JOYERIA': 'jewelry',
+  'JOYERÍA': 'jewelry',
   'PELUCHES': 'plush',
   'ENTRETENIMIENTO': 'entertainment',
   'FITNESS': 'fitness',
@@ -20,8 +22,10 @@ const categoryMap = {
   'SONIDO': 'audio',
   'TECNOLOG?A': 'tech',
   'TECNOLOGIA': 'tech',
+  'TECNOLOGÍA': 'tech',
   'ELECTRODOM?STICOS': 'appliances',
   'ELECTRODOMESTICOS': 'appliances',
+  'ELECTRODOMÉSTICOS': 'appliances',
   'NAVIDAD': 'navidad',
   'ESCOLAR': 'escolar',
 };
@@ -80,12 +84,15 @@ const subcategoryMap = {
   'parlantes y barras de sonido': 'parlantes',
   'audio': 'audio',
   'drones y cámaras': 'drones_camaras',
+  'drones y camaras': 'drones_camaras',
   'tv y streaming': 'tv_streaming',
   'computación': 'computacion',
   'computacion': 'computacion',
   'iluminación y contenido': 'iluminacion_contenido',
+  'iluminacion y contenido': 'iluminacion_contenido',
   'proyectores': 'proyectores',
   'smartwatch y gadets': 'smartwatch_gadgets',
+  'smartwatch y gadgets': 'smartwatch_gadgets',
   'energía y bienestar': 'energia_bienestar',
   'energia y bienestar': 'energia_bienestar',
   'accesorios': 'accesorios',
@@ -270,12 +277,14 @@ async function loadProductsFromExcel() {
       }
     }
 
+    const getSubcategory = (row) => row.Subcategoría ?? row.Subcategoria ?? row.subcategoria ?? row.Subcategorias ?? row.subcategorias ?? '';
+
     const hiddenCategories = ['halloween'];
     const active = rows.filter(r => r.Estado === 'Activo' && r.Nombre && !hiddenCategories.includes(normalizeCategory(r.Categoria)));
 
     const groups = {};
     for (const r of active) {
-      const key = `${r.Nombre}|${r.Categoria}|${r.Subcategoría}`;
+      const key = `${r.Nombre}|${r.Categoria}|${getSubcategory(r)}`;
       if (!groups[key]) groups[key] = [];
       groups[key].push(r);
     }
@@ -328,7 +337,7 @@ async function loadProductsFromExcel() {
         codigo: first.Codigo || '',
         name: first.Nombre,
         category: normalizeCategory(first.Categoria),
-        subcategory: normalizeSubcategory(first.Subcategoría),
+        subcategory: normalizeSubcategory(getSubcategory(first)),
         price: defaultPrice,
         originalPrice: null,
         image: images[0] || '',
