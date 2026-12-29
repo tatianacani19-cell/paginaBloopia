@@ -693,7 +693,29 @@ function scrollBtnIntoTrack(btn) {
 let currentCategory = 'babies';
 let currentSubcategory = 'todos';
 
+function syncSubcategoriesFromProducts() {
+  for (const p of products) {
+    if (!p.category || !p.subcategory || p.subcategory === 'todos') continue;
+    if (!categoryConfig[p.category]) {
+      const displayName = p.categoryLabel || prettifyLabel(p.category);
+      categoryConfig[p.category] = {
+        displayName: displayName,
+        description: `Explora todos nuestros productos de ${displayName}.`,
+        heroImage: 'assets/categorias/todos.webp',
+        subcategories: [{ key: 'todos', label: 'Todos' }]
+      };
+    }
+    const config = categoryConfig[p.category];
+    if (config.subcategories.some(s => s.key === p.subcategory)) continue;
+    config.subcategories.push({
+      key: p.subcategory,
+      label: p.subcategoryLabel || prettifyLabel(p.subcategory)
+    });
+  }
+}
+
 function initCategoryPage() {
+  syncSubcategoriesFromProducts();
   const cat = getUrlParam('category') || 'babies';
   currentCategory = cat;
 
