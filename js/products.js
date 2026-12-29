@@ -8,11 +8,13 @@ const categoryMap = {
   'COCINA': 'kitchen',
   'ENERG?A SOLAR': 'solar',
   'ENERGIA SOLAR': 'solar',
+  'ENERGÍA SOLAR': 'solar',
   'MASCOTAS': 'pets',
   'BELLEZA': 'beauty',
   'MAQUILLAJE': 'makeup',
   'JOYER?A': 'jewelry',
   'JOYERIA': 'jewelry',
+  'JOYERÍA': 'jewelry',
   'PELUCHES': 'plush',
   'ENTRETENIMIENTO': 'entertainment',
   'FITNESS': 'fitness',
@@ -20,8 +22,10 @@ const categoryMap = {
   'SONIDO': 'audio',
   'TECNOLOG?A': 'tech',
   'TECNOLOGIA': 'tech',
+  'TECNOLOGÍA': 'tech',
   'ELECTRODOM?STICOS': 'appliances',
   'ELECTRODOMESTICOS': 'appliances',
+  'ELECTRODOMÉSTICOS': 'appliances',
   'NAVIDAD': 'navidad',
   'ESCOLAR': 'escolar',
 };
@@ -80,12 +84,15 @@ const subcategoryMap = {
   'parlantes y barras de sonido': 'parlantes',
   'audio': 'audio',
   'drones y cámaras': 'drones_camaras',
+  'drones y camaras': 'drones_camaras',
   'tv y streaming': 'tv_streaming',
   'computación': 'computacion',
   'computacion': 'computacion',
   'iluminación y contenido': 'iluminacion_contenido',
+  'iluminacion y contenido': 'iluminacion_contenido',
   'proyectores': 'proyectores',
   'smartwatch y gadets': 'smartwatch_gadgets',
+  'smartwatch y gadgets': 'smartwatch_gadgets',
   'energía y bienestar': 'energia_bienestar',
   'energia y bienestar': 'energia_bienestar',
   'accesorios': 'accesorios',
@@ -107,51 +114,22 @@ const subcategoryMap = {
   'regalos y envoltura': 'regalos',
 };
 
-function canonicalKey(value) {
-  return String(value || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
-}
-
-function toSlug(value) {
-  return String(value || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
-}
-
-const categoryLookup = {};
-for (const [key, value] of Object.entries(categoryMap)) {
-  categoryLookup[canonicalKey(key)] = value;
-}
-
-const subcategoryLookup = {};
-for (const [key, value] of Object.entries(subcategoryMap)) {
-  subcategoryLookup[canonicalKey(key)] = value;
-}
-
 function normalizeCategory(cat) {
-  const key = canonicalKey(cat);
-  if (!key) return '';
-  if (categoryLookup[key]) return categoryLookup[key];
-  return toSlug(cat);
+  const raw = String(cat || '').trim();
+  const key = raw.toUpperCase();
+  if (categoryMap[key]) return categoryMap[key];
+  const asciiKey = key.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (categoryMap[asciiKey]) return categoryMap[asciiKey];
+  return asciiKey.toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
 }
 
 function normalizeSubcategory(sub) {
-  const key = canonicalKey(sub);
-  if (!key) return '';
-  if (subcategoryLookup[key]) return subcategoryLookup[key];
-  return toSlug(sub);
-}
-
-function prettifyLabel(text) {
-  const slug = toSlug(text);
-  if (!slug) return '';
-  return slug.split('_').filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  if (!sub || !sub.trim()) return '';
+  const key = sub.trim().toLowerCase();
+  if (subcategoryMap[key]) return subcategoryMap[key];
+  const asciiKey = key.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (subcategoryMap[asciiKey]) return subcategoryMap[asciiKey];
+  return asciiKey.replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
 }
 
 const colorHexMap = {
@@ -266,70 +244,53 @@ async function loadProductsFromExcel() {
     const buffer = await resp.arrayBuffer();
     const wb = XLSX.read(buffer, { type: 'array' });
     const ws = wb.Sheets['Productos'];
-    if (!ws || !ws['!ref']) return;
+    const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
 
     const range = XLSX.utils.decode_range(ws['!ref']);
-    const richKeys = new Set(['descripcion', 'descripcionuno', 'especificaciones', 'envios']);
-    const colsByKey = {};
-    const usedKeys = {};
+    const richFields = ['Descripcion', 'DescripcionUno', 'Especificaciones', 'Envios'];
+    const headerRow = [];
     for (let C = range.s.c; C <= range.e.c; C++) {
       const addr = XLSX.utils.encode_cell({ r: range.s.r, c: C });
-      let key = canonicalKey((ws[addr] || {}).v);
-      if (!key) continue;
-      if (Object.prototype.hasOwnProperty.call(usedKeys, key)) {
-        let n = 1;
-        while (Object.prototype.hasOwnProperty.call(usedKeys, key + n)) n++;
-        key = key + n;
-      }
-      usedKeys[key] = true;
-      colsByKey[key] = C;
+      headerRow.push((ws[addr] || {}).v || '');
     }
-
-    const rows = [];
-    for (let R = range.s.r + 1; R <= range.e.r; R++) {
-      const row = {};
-      for (const [key, C] of Object.entries(colsByKey)) {
-        const cell = ws[XLSX.utils.encode_cell({ r: R, c: C })];
-        if (!cell) continue;
-        if (richKeys.has(key) && cell.r) {
+    const fieldColIdx = {};
+    richFields.forEach(f => { const idx = headerRow.indexOf(f); if (idx >= 0) fieldColIdx[f] = idx; });
+    const descuentosKey = headerRow.find(h => String(h).trim().toLowerCase() === 'descuentos');
+    if (descuentosKey && descuentosKey !== 'descuentos') {
+      rows.forEach(r => { if (r[descuentosKey] !== undefined) r.descuentos = r[descuentosKey]; });
+    }
+    const porcentajeKey = headerRow.find(h => String(h).trim().toLowerCase() === 'porcentaje');
+    if (porcentajeKey && porcentajeKey !== 'porcentaje') {
+      rows.forEach(r => { if (r[porcentajeKey] !== undefined) r.porcentaje = r[porcentajeKey]; });
+    }
+    const dataStartRow = range.s.r + 1;
+    for (let i = 0; i < rows.length; i++) {
+      for (const field of richFields) {
+        const colIdx = fieldColIdx[field];
+        if (colIdx === undefined) continue;
+        const addr = XLSX.utils.encode_cell({ r: dataStartRow + i, c: colIdx });
+        const cell = ws[addr];
+        if (cell && cell.r) {
           const html = parseRichText(cell.r);
-          row[key] = html || cell.v || '';
-        } else {
-          row[key] = cell.v !== undefined ? cell.v : '';
+          if (html) rows[i][field] = html;
         }
       }
-      rows.push(row);
     }
+
+    const getSubcategory = (row) => row.Subcategoría ?? row.Subcategoria ?? row.subcategoria ?? row.Subcategorias ?? row.subcategorias ?? '';
 
     const hiddenCategories = ['halloween'];
-    const active = rows.filter(r =>
-      canonicalKey(r.estado) === 'activo' &&
-      String(r.nombre || '').trim() &&
-      !hiddenCategories.includes(normalizeCategory(r.categoria))
-    );
-
-    const subcategoryByProduct = {};
-    for (const r of active) {
-      const baseKey = `${String(r.nombre).trim()}|${normalizeCategory(r.categoria)}`;
-      const sub = normalizeSubcategory(r.subcategoria);
-      if (sub && !subcategoryByProduct[baseKey]) {
-        subcategoryByProduct[baseKey] = { key: sub, label: String(r.subcategoria).trim() };
-      }
-    }
+    const active = rows.filter(r => r.Estado === 'Activo' && r.Nombre && !hiddenCategories.includes(normalizeCategory(r.Categoria)));
 
     const groups = {};
     for (const r of active) {
-      const baseKey = `${String(r.nombre).trim()}|${normalizeCategory(r.categoria)}`;
-      const sub = subcategoryByProduct[baseKey] || { key: '', label: '' };
-      const key = `${baseKey}|${sub.key}`;
+      const key = `${r.Nombre}|${r.Categoria}|${getSubcategory(r)}`;
       if (!groups[key]) groups[key] = [];
       groups[key].push(r);
     }
 
     products = Object.values(groups).map((g, i) => {
       const first = g[0];
-      const baseKey = `${String(first.nombre).trim()}|${normalizeCategory(first.categoria)}`;
-      const resolvedSub = subcategoryByProduct[baseKey] || { key: '', label: '' };
       const seenImages = [];
       const colors = [];
       const medidaVariants = [];
@@ -338,20 +299,20 @@ async function loadProductsFromExcel() {
       let descuento = null;
       let porcentaje = '';
       for (const r of g) {
-        if (canonicalKey(r.blackfriday) === 'si') blackFriday = true;
+        if (String(r.blackfriday || '').trim().toUpperCase() === 'SI') blackFriday = true;
         if (descuento === null) {
           const d = Number(r.descuentos);
           if (Number.isFinite(d) && d > 0) descuento = d;
         }
         if (!porcentaje) porcentaje = formatPorcentajeDescuento(r.porcentaje);
-        const normalizedImg = String(r.imagen || '').trim().toLowerCase();
+        const normalizedImg = (r.Imagen || '').toLowerCase();
         if (normalizedImg && !seenImages.includes(normalizedImg)) seenImages.push(normalizedImg);
-        if (r.color) {
-          const existing = colors.find(c => c.name === r.color);
+        if (r.Color) {
+          const existing = colors.find(c => c.name === r.Color);
           if (existing) {
             if (normalizedImg && !existing.images.includes(normalizedImg)) existing.images.push(normalizedImg);
           } else {
-            colors.push({ name: r.color, hex: getColorHex(r.color), codigo: r.codigo || '', image: normalizedImg, images: [normalizedImg] });
+            colors.push({ name: r.Color, hex: getColorHex(r.Color), codigo: r.Codigo || '', image: normalizedImg, images: [normalizedImg] });
           }
         }
         if (r.medidas) {
@@ -359,28 +320,24 @@ async function loadProductsFromExcel() {
           if (!existing) {
             medidaVariants.push({
               name: r.medidas,
-              price: Number(r.precio) || 0,
-              codigo: r.codigo || ''
+              price: Number(r.Precio) || 0,
+              codigo: r.Codigo || ''
             });
           }
         }
-        if (!descUno && r.descripcionuno) descUno = String(r.descripcionuno);
-        if (!especs && r.especificaciones) especs = String(r.especificaciones);
-        if (!envs && r.envios) envs = String(r.envios);
+        if (!descUno && r.DescripcionUno) descUno = String(r.DescripcionUno);
+        if (!especs && r.Especificaciones) especs = String(r.Especificaciones);
+        if (!envs && r.Envios) envs = String(r.Envios);
       }
       const images = seenImages.length > 0 ? seenImages : colors.map(c => c.image).filter(Boolean);
-      const defaultPrice = medidaVariants.length > 0 ? medidaVariants[0].price : (Number(first.precio) || 0);
-      const agotado = g.some(r => canonicalKey(r.estado1) === 'agotado');
-      const category = normalizeCategory(first.categoria);
-      const subcategory = resolvedSub.key;
+      const defaultPrice = medidaVariants.length > 0 ? medidaVariants[0].price : (Number(first.Precio) || 0);
+      const agotado = g.some(r => String(r.Estado_1 || r['Estado 1'] || '').trim().toUpperCase() === 'AGOTADO');
       return {
         id: i + 1,
-        codigo: first.codigo || '',
-        name: first.nombre,
-        category: category,
-        categoryLabel: String(first.categoria || '').trim() || prettifyLabel(category),
-        subcategory: subcategory,
-        subcategoryLabel: resolvedSub.label || prettifyLabel(subcategory),
+        codigo: first.Codigo || '',
+        name: first.Nombre,
+        category: normalizeCategory(first.Categoria),
+        subcategory: normalizeSubcategory(getSubcategory(first)),
         price: defaultPrice,
         originalPrice: null,
         image: images[0] || '',
@@ -392,8 +349,8 @@ async function loadProductsFromExcel() {
         images: images,
         colors: colors,
         medidas: medidaVariants,
-        shortDesc: first.descripcion || '',
-        description: first.descripcion || '',
+        shortDesc: first.Descripcion || '',
+        description: first.Descripcion || '',
         agotado: agotado,
         descripcionUno: descUno,
         especificaciones: especs,
